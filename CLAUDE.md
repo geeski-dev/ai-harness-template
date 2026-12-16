@@ -19,6 +19,8 @@ If a test cannot pass after two honest attempts, stop and report the failing ass
 and your best hypothesis. Never weaken, skip or delete a test, or widen a type to `any`, to get green.
 If a permission rule denies a command, don't do the same thing with another tool (e.g. `node -e "fetch(...)"`
 instead of `curl`). Stop and give the human the exact command to run.
+Never change a lint, test, type-check or package config to get green. If a config change is genuinely
+needed, say why first; editing those files asks the human.
 
 ## Workflow
 - Plan: `/grill-me` → `/to-spec` → `/to-tickets`. Specs and tickets live in `.scratch/<feature>/`.

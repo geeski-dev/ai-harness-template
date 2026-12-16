@@ -111,3 +111,24 @@ This is the template's own decision log. It is never copied into projects; they 
   agent's shell).
 - **Revisit when:** A project needs the agent to check a running app; then use tests that start and stop the
   server themselves (e.g. Playwright's `webServer`).
+
+## D10 — Edits to check configs, package settings and harness files ask the human
+- **Date / status:** 2026-12-15 / accepted
+- **Decision:** `.claude/settings.json` adds ask rules for editing lint, format, TypeScript and test configs;
+  `package.json`, `pnpm-workspace.yaml` and `.npmrc`; and the harness files (`CLAUDE.md`, `DECISIONS.md`,
+  `.claude/**`, `scripts/hooks/**`, `scripts/install-hooks.sh`, `.github/workflows/**`). Bare names match at
+  any depth, so monorepo packages are covered.
+- **Why:** The cheapest way for an agent to get green is to loosen the check instead of fixing the code
+  (reward hacking, in the research). Those files are also where the pnpm protections and the harness rules
+  live. An ask prompt makes every such change visible without forbidding legitimate ones.
+- **Cost:** More prompts, mostly during setup and when adding dependencies. Only Claude's file tools are
+  covered: a Bash command like `sed -i` or `>` on these files isn't caught (the guard doesn't cover that yet),
+  and review still has to. The prompt looks like any other edit prompt, so it relies on the human reading the
+  file name.
+- **Rejected alternative:** Deny instead of ask (blocks legitimate changes, such as adding a test config).
+  Only a `CLAUDE.md` rule (chess-coach showed rules get skipped). A PreToolUse hook that labels the prompt
+  `⚠ PROTECTED FILE: <path>`: built and tested, but on Claude Code v2.1.348 neither the VS Code panel nor the
+  terminal showed the hook's reason or `systemMessage`, so it added code with no visible effect.
+- **Revisit when:** The prompts become noise during normal ticket work; an agent edits one of these files
+  through Bash; or Claude Code starts showing a PreToolUse hook's reason in the permission prompt (then bring
+  back the labelled prompt).
