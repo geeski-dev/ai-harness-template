@@ -24,7 +24,7 @@ fi
 if printf '%s' "$cmd" | grep -Eq 'core\.hooksPath|\.git/hooks|hooks/pre-commit|husky'; then
   deny 'editing or re-pointing git hooks is not allowed (read hook sources with the Read tool, not Bash)'
 fi
-# 3. Bypassing pnpm's one-day minimum release age (DECISIONS.md D4).
+# 3. Bypassing pnpm's one-day minimum release age (template DECISIONS.md D4).
 if printf '%s' "$cmd" | grep -Eq -- '--ignore-min-release-age'; then
   deny "bypassing pnpm's minimum release age is not allowed; ask the human"
 fi

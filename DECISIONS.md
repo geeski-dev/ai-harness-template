@@ -3,6 +3,8 @@
 Only contested or easily-overturned decisions go here. Accepted entries are not edited; supersede them with a new entry.
 Format: decision / why / cost / rejected alternative / revisit when.
 Agents: read this before any architectural change. An agent may draft an entry; the human approves it before it is committed. Append, never rewrite.
+This is the template's own decision log. It is never copied into projects; they start from a blank
+`starter/DECISIONS.md` (D6).
 
 ## D1 — Commit `.scratch/` (specs and tickets) and `evals/RESULTS.md`
 - **Date / status:** 2026-11-05 / accepted
@@ -43,3 +45,19 @@ Agents: read this before any architectural change. An agent may draft an entry; 
 - **Cost:** Cold review is his `code-review` (fresh sub-agents, but findings aren't required to be verified by running code). His `implement` would commit without pausing after review, so a `CLAUDE.md` line overrides it. His interview asks in rounds, where the drafts asked one question at a time.
 - **Rejected alternative:** Finish the drafted harness (`/spec`, `/slice`, `/cold-review`, `/red-team`, reviewer agent, Stop hook, evals, traced client) — roughly twice the work, and not needed to start building.
 - **Revisit when:** After the first project's retro. Candidates: `/red-team` (bare version ~15 min), fork vs delegation for cold review, the Stop hook, the sandbox, CI/branch protection.
+
+## D6 — Harness decisions never leave the template repo
+- **Date / status:** 2026-12-15 / accepted
+- **Decision:** This file is the template's own log and stays in this repo. Projects start with a blank
+  `DECISIONS.md` copied from `starter/DECISIONS.md`; the setup step excludes this file and `starter/` from
+  the copy. Files that are copied into projects (`CLAUDE.md`, hooks) state their rules in plain words and
+  never cite an entry number.
+- **Why:** chess-coach started with five entries about the template, so its first project decision had to
+  be D6, and its `CLAUDE.md` cited "D2", an entry about the template, not the project.
+- **Cost:** A project agent can't see why a harness rule exists without opening the template repo. Setup
+  gains one step (copying the starter).
+- **Rejected alternative:** Rename this log to `HARNESS-DECISIONS.md` and keep a blank `DECISIONS.md` at the
+  template root (shorter setup, but the template's own `DECISIONS.md` would be empty). One shared file with
+  project entries starting at D6 (every project inherits unrelated history).
+- **Revisit when:** A project agent makes a wrong call because a rule's text in `CLAUDE.md` wasn't enough
+  without its reasoning.

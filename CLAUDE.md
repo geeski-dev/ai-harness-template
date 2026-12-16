@@ -23,8 +23,8 @@ and your best hypothesis. Never weaken, skip or delete a test, or widen a type t
   do not start the next ticket.
 - When `code-review` reports, stop and wait for the human to say which findings to fix before committing.
 - Read `DECISIONS.md` before any architectural change (module boundary, data model, external dependency).
-  The skills look for `docs/adr/`; this repo uses `DECISIONS.md` instead (D2). Propose an entry for any
-  contested decision; the human approves it before it is committed.
+  The vendored skills look for `docs/adr/`; this repo keeps decisions in `DECISIONS.md` instead. Propose an
+  entry for any contested decision; the human approves it before it is committed.
 
 ## Conventions the code does not show
 - Anything with logic: write the failing test, see it fail, then implement.
