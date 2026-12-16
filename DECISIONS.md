@@ -93,3 +93,21 @@ This is the template's own decision log. It is never copied into projects; they 
   change anything (template rules could be loosened without anyone noticing).
 - **Revisit when:** Two projects need the same stack-layer change (fold it into the template), or a project
   needs to change a process-layer rule.
+
+## D9 — The guard blocks starting a dev server
+- **Date / status:** 2026-12-15 / accepted
+- **Decision:** `guard-bash.sh` refuses commands that start a dev or preview server: package-manager scripts
+  named `dev`, `preview`, `start` or `serve` (including `dev:*` and `dev-*`), and `vite` run as a server (not
+  `vite build` or `vitest`). It matches only where the package manager or `vite` starts a command, so commit
+  messages and searches that mention them pass. 25 new test cases (14 blocked, 11 allowed).
+- **Why:** The `CLAUDE.md` rule alone wasn't enough. In chess-coach the agent started `pnpm dev` in the
+  background and left a server on a second port running old code, so the human tested the wrong one. A rule
+  that has to hold every time belongs in a hook.
+- **Cost:** The agent can't start the app even when asked; the human runs it. A determined workaround
+  (calling Vite's file directly with `node`) isn't caught. A project script named `start` or `serve` that
+  isn't a server gets blocked too; rename it or run it yourself.
+- **Rejected alternative:** Let the agent run servers and shut them down afterwards (relies on the same
+  obedience that failed). Give the agent its own port (still leaves stale servers and puts `.env` in the
+  agent's shell).
+- **Revisit when:** A project needs the agent to check a running app; then use tests that start and stop the
+  server themselves (e.g. Playwright's `webServer`).

@@ -24,6 +24,20 @@ done <<'CASES'
 2|git push --force origin main
 2|git reset --hard HEAD~1
 2|git clean -fd
+2|pnpm dev
+2|pnpm run dev
+2|pnpm --filter web dev
+2|npm run dev
+2|pnpm dev --port 5199
+2|cd apps/web && pnpm dev
+2|pnpm dev:api
+2|npm run dev-server
+2|pnpm preview
+2|pnpm start
+2|turbo run dev
+2|npx vite
+2|pnpm exec vite --port 3000
+2|vite
 0|git commit -m "feat(x): y"
 0|git log --oneline -n 5
 0|git push origin main
@@ -32,6 +46,17 @@ done <<'CASES'
 0|pnpm test src/a.test.ts
 0|rm -rf node_modules/.cache
 0|rm -rf dist
+0|pnpm build
+0|vite build
+0|pnpm exec vite build
+0|pnpm vitest run
+0|pnpm add -D @types/node
+0|git commit -m "docs: explain pnpm dev"
+0|grep -rn "pnpm dev" docs
+0|pnpm test src/dev/a.test.ts
+0|cat vite.config.ts
+0|pnpm why vite
+0|pnpm add -D vite
 CASES
 [ "$fail" = 0 ] && echo "guard-bash: all $n cases pass"
 exit $fail

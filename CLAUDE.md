@@ -9,7 +9,7 @@ Stack: Vite + React + TypeScript (strict) frontend, Hono API. Vitest, ESLint + P
 - `pnpm install --frozen-lockfile` — install. Never `pnpm add <pkg>`; see Dependencies.
 - `pnpm test` · `pnpm lint` · `pnpm typecheck` — all three must pass before any commit.
 - `pnpm test <file>` — run one test file.
-- `pnpm dev` — frontend + API. The human runs it in their own terminal; never start it yourself.
+- `pnpm dev` — frontend + API. The human runs it in their own terminal; never start it yourself (the guard blocks it).
 - `pnpm run install-hooks` — install the git pre-commit hook (once per clone).
 
 ## Verify before you say done

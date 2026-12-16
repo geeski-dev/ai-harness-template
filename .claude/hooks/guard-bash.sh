@@ -37,4 +37,13 @@ if printf '%s' "$cmd" | grep -Eq 'git[[:space:]]+(push[[:space:]][^|;&]*(--force
   deny 'destructive git command; ask the human to run it'
 fi
 
+# 6. Starting a dev or preview server. The human runs `pnpm dev`; the agent verifies with tests.
+#    Blocks package-manager scripts named dev, preview, start or serve (and dev:*, dev-*), and bare `vite`
+#    (but not `vite build` or `vitest`). Only when the package manager starts a command, so a commit message
+#    or grep that mentions "pnpm dev" is allowed.
+if printf '%s' "$cmd" | grep -Eq '(^|[;&|(][[:space:]]*)(pnpm|npm|yarn|bun|turbo)[^|;&]*[[:space:]](dev|preview|start|serve)([:-][^[:space:]|;&]*)?([[:space:]]|$|[;&|])' \
+  || printf '%s' "$cmd" | grep -Eq '(^|[;&|(][[:space:]]*)(((pnpm|npm|yarn|bun)([[:space:]]+(exec|dlx|run))?|npx)[[:space:]]+)?vite([[:space:]]+(dev|serve|preview)([[:space:]]|$)|[[:space:]]*($|[;&|])|[[:space:]]+-)'; then
+  deny 'starting a dev server is not allowed; the human runs `pnpm dev`. Verify with tests, or give the human the exact command to run'
+fi
+
 exit 0
