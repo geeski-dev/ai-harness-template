@@ -73,3 +73,23 @@ This is the template's own decision log. It is never copied into projects; they 
 - **Rejected alternative:** Enforce all of them with hooks (only some can be; the dev-server rule gets a guard
   check next). Leave them in the runbook only (the agent never reads the runbook).
 - **Revisit when:** A rule is broken twice despite being in `CLAUDE.md`; then it needs a hook, not more words.
+
+## D8 — The template owns the process layer; each project owns its stack layer
+- **Date / status:** 2026-12-15 / accepted
+- **Decision:** The template supplies the process layer, the same for every project: the `CLAUDE.md` rules
+  (workflow, verification, commits, dependencies), the vendored skills, the Bash guard, the pre-commit hook
+  script and the decision-log format. Each project owns its stack layer: the stack line and commands in
+  `CLAUDE.md`, the tools behind the `test`, `lint`, `typecheck` and `dev` scripts, permission rules for its
+  own tools (database, Docker, test runners), and extra checks for its own invariants. Stack-layer changes
+  are recorded in the project's `DECISIONS.md`. Process-layer changes happen only in the template, with an
+  entry here. A project may add permission rules and hooks; it never removes or loosens a template one.
+- **Why:** The next projects differ in shape (a Vite app with a small Node API and SQLite; a pnpm/Turborepo
+  monorepo with Postgres), while the process stays the same. Without the split, every project-specific
+  permission or check would be a template change, or projects would edit harness rules ad hoc.
+- **Cost:** Some files hold both layers (`.claude/settings.json`, `CLAUDE.md`), so a project must add to them
+  without loosening what the template put there. A stack-layer improvement in one project doesn't reach
+  others until it's folded back into the template.
+- **Rejected alternative:** One template per stack (copies drift; D3 already deferred this). Letting projects
+  change anything (template rules could be loosened without anyone noticing).
+- **Revisit when:** Two projects need the same stack-layer change (fold it into the template), or a project
+  needs to change a process-layer rule.
