@@ -1,4 +1,5 @@
 # <project>
+If the heading above still reads `# <project>`, this is the template repo, not a project: say so and stop.
 
 <One or two sentences: what this is and who it's for.>
 
@@ -8,7 +9,7 @@ Stack: Vite + React + TypeScript (strict) frontend, Hono API. Vitest, ESLint + P
 - `pnpm install --frozen-lockfile` — install. Never `pnpm add <pkg>`; see Dependencies.
 - `pnpm test` · `pnpm lint` · `pnpm typecheck` — all three must pass before any commit.
 - `pnpm test <file>` — run one test file.
-- `pnpm dev` — frontend + API.
+- `pnpm dev` — frontend + API. The human runs it in their own terminal; never start it yourself.
 - `pnpm run install-hooks` — install the git pre-commit hook (once per clone).
 
 ## Verify before you say done
@@ -16,18 +17,26 @@ Run tests, lint and typecheck and show the output. Never commit with failures.
 Never use `--no-verify` or edit git hooks; a hook blocks both. Fix the code instead.
 If a test cannot pass after two honest attempts, stop and report the failing assertion, what you tried,
 and your best hypothesis. Never weaken, skip or delete a test, or widen a type to `any`, to get green.
+If a permission rule denies a command, don't do the same thing with another tool (e.g. `node -e "fetch(...)"`
+instead of `curl`). Stop and give the human the exact command to run.
 
 ## Workflow
 - Plan: `/grill-me` → `/to-spec` → `/to-tickets`. Specs and tickets live in `.scratch/<feature>/`.
 - Build: `/implement <ticket path>`. One ticket per session. After its commit, stop so the human can `/clear`;
   do not start the next ticket.
+- Before running `code-review`, stage new files with `git add -N <files>` so they appear in the reviewers' diff.
 - When `code-review` reports, stop and wait for the human to say which findings to fix before committing.
 - Read `DECISIONS.md` before any architectural change (module boundary, data model, external dependency).
   The vendored skills look for `docs/adr/`; this repo keeps decisions in `DECISIONS.md` instead. Propose an
   entry for any contested decision; the human approves it before it is committed.
+- Don't save instructions or preferences to memory. Propose a `CLAUDE.md` or `DECISIONS.md` change instead;
+  the human approves it.
 
 ## Conventions the code does not show
-- Anything with logic: write the failing test, see it fail, then implement.
+- Anything with logic: write the failing test, see it fail on an assertion, then implement. Create the stub
+  export first; a missing-import error doesn't count as a failing test.
+- Test fixtures come from a real source or are checked by tests. Never write real-world data (games, records,
+  API responses) from memory; leave a clearly marked placeholder for the human.
 - Pure logic lives in modules with no I/O; I/O (HTTP, DB, model calls, processes) stays at the edges.
 - Style is the formatter/linter's job; its config file is authoritative. Run `pnpm lint`; don't hand-format.
 
@@ -36,6 +45,8 @@ Propose a new dependency with name, version, why, and the alternative considered
 
 ## Commits
 Conventional commits, one logical change per commit.
+- Every commit leaves the project building and working; order commits so none in between is broken.
+- Messages state what changed and what was verified; label a guess as a guess.
 - Title: `type(scope): what changed`, imperative ("add", not "added"), about 60 characters max. Scope optional.
   Types: `feat`, `fix`, `test`, `refactor` (no behaviour change), `docs`, `chore` (setup, tooling).
 - Body: 1–3 sentences on why, plus references (ticket path, DECISIONS.md entry, upstream source).

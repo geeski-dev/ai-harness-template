@@ -61,3 +61,15 @@ This is the template's own decision log. It is never copied into projects; they 
   project entries starting at D6 (every project inherits unrelated history).
 - **Revisit when:** A project agent makes a wrong call because a rule's text in `CLAUDE.md` wasn't enough
   without its reasoning.
+
+## D7 — chess-coach retro rules go in CLAUDE.md
+- **Date / status:** 2026-12-15 / accepted
+- **Decision:** Nine rules from the chess-coach retro are added to `CLAUDE.md`: placeholder guard, human runs
+  the dev server, no working around denied tools, stage new files before review, no memory saves, red means
+  an assertion failure, fixtures from real sources, every commit works, commit messages state verified facts.
+- **Why:** Each one closes a gap that happened in the first real project (see the retro notes).
+- **Cost:** `CLAUDE.md` grows from 52 to 63 lines; every line is read on every turn. These are rules,
+  not enforcement, so the agent can still skip them.
+- **Rejected alternative:** Enforce all of them with hooks (only some can be; the dev-server rule gets a guard
+  check next). Leave them in the runbook only (the agent never reads the runbook).
+- **Revisit when:** A rule is broken twice despite being in `CLAUDE.md`; then it needs a hook, not more words.
