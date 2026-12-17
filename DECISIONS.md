@@ -164,3 +164,19 @@ This is the template's own decision log. It is never copied into projects; they 
   important or cram points together when there are more. Doing nothing.
 - **Revisit when:** Replies still come back as walls of text, or short replies start leaving out what the
   human needs.
+
+## D13 — PR descriptions use the vendored `pr` skill
+- **Date / status:** 2026-12-16 / accepted
+- **Decision:** Vendor Pocock's `pr` skill (`SKILL.md` and `CREDITS.md`, upstream `0cf239c`) into
+  `.claude/skills/pr/`. PR bodies follow its template: Summary (the smallest visual that makes the point:
+  pseudocode, call tree, file tree, diff sketch or diagram), Evidence (before and after), Merge Danger
+  (one-way or two-way door, blast radius). D12's Communication rules cover answers and summaries, not PRs.
+- **Why:** A PR is read to decide whether to merge. A fixed shape puts what changed, proof it works and the
+  risk of merging where the reviewer expects them, and a visual is faster to read than prose. One set of
+  rules for PRs avoids D12 and the template pulling in different directions.
+- **Cost:** `pr` is on a newer upstream commit than the other vendored skills until the full refresh. Its line
+  about `GLOSSARY.md` does nothing until a project has one. The agent picks it up from its description
+  ("Use when writing a PR body") without being asked; `/pr` also works.
+- **Rejected alternative:** Covering PRs with D12's general rules (no fixed shape, no evidence or risk
+  section). Writing our own template (Pocock's already covers it and is maintained).
+- **Revisit when:** PR bodies come back long or skip the evidence, or the full vendored-skills refresh lands.

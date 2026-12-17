@@ -39,7 +39,7 @@ needed, say why first; editing those files asks the human.
 - Keep it short and skimmable: plain words, short sentences, bullets when there are several points.
 - Leave out anything the reader doesn't need to act or decide.
 - If more depth genuinely helps, add it after the key points under a "Details" heading. Most replies won't need one.
-- This applies to answers and summaries.
+- This applies to answers and summaries. PR descriptions follow the `pr` skill.
 
 ## Conventions the code does not show
 - Anything with logic: write the failing test, see it fail on an assertion, then implement. Create the stub
