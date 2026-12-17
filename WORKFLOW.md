@@ -1,10 +1,10 @@
 # Workflow
 
-How to build software with this template. The pipeline is **grill → spec → tickets → implement**, with one
-ticket per session.
+How to build software with this template. The pipeline is **grill → spec → red-team → tickets → implement**,
+with one ticket per session.
 
 The planning and build skills are vendored from [mattpocock/skills](https://github.com/mattpocock/skills)
-(see `.claude/skills/VENDORED.md`). The enforcement layer is this repo's own: `CLAUDE.md` rules, a Bash guard
+(see `.claude/skills/VENDORED.md`), except `/red-team`, which is this repo's own. The enforcement layer is this repo's own: `CLAUDE.md` rules, a Bash guard
 hook, a git pre-commit hook and permission rules. The reasoning behind each rule is in the template repo's
 `DECISIONS.md`.
 
@@ -81,7 +81,18 @@ It asks questions in rounds, each with a recommended answer. "Yes" accepts the r
    and you approve it.
 4. Commit: `docs(spec): <feature>`.
 
-## 3. Cut it into slices: `/to-tickets` (same session)
+## 3. Attack the spec: `/red-team` (same session)
+
+1. Run `/red-team .scratch/<feature>/spec.md`. A fresh sub-agent with no Edit or Write tool reads the spec
+   cold, checks its claims against the files it cites, and looks for contradictions, gaps and drift. It never
+   sees this conversation.
+2. The findings go in `.scratch/<feature>/red-team.md`, most severe first (S1 blocks the goal, S2 blocks a
+   ticket, S3 costs a session), at most 8. The agent **stops and waits**.
+3. **Mark each verdict** in `red-team.md`: accepted or rejected, and why. Then edit the spec for the accepted
+   ones. Findings stay out of the spec, so rejected ones never read as requirements later.
+4. Commit: `docs(spec): apply red-team findings`, with `red-team.md`.
+
+## 4. Cut it into slices: `/to-tickets` (same session)
 
 1. It proposes a list of tickets.
 2. Check that each one is a **thin vertical slice**: it goes through every layer, can be demoed on its own,
@@ -89,7 +100,7 @@ It asks questions in rounds, each with a recommended answer. "Yes" accepts the r
 3. Approve it. The tickets go in `.scratch/<feature>/issues/NN-<slug>.md`.
 4. Commit: `docs(tickets): <feature>`.
 
-## 4. Build one slice: `/implement` (fresh session per ticket)
+## 5. Build one slice: `/implement` (fresh session per ticket)
 
 1. Run `/clear`, then `/implement .scratch/<feature>/issues/NN-<slug>.md`.
 2. Confirm the seams for this ticket.
@@ -163,6 +174,7 @@ agent.
 |---|---|---|---|
 | Shape | `/grill-me <idea>` | fresh | shared understanding |
 | Spec | `/to-spec` | same | `.scratch/<f>/spec.md` |
+| Attack | `/red-team <spec>` | same | `.scratch/<f>/red-team.md` |
 | Slice | `/to-tickets <spec>` | same | `.scratch/<f>/issues/NN-*.md` |
 | Build | `/implement <ticket>` | fresh per ticket | tests, code and a commit |
 

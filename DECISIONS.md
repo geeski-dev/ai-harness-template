@@ -204,3 +204,45 @@ This is the template's own decision log. It is never copied into projects; they 
   too). A "don't fork" line in `CLAUDE.md` or the skills (guidance, not enforcement).
 - **Revisit when:** Claude Code lets a skill or agent definition require a fresh sub-agent, or a release stops
   honouring the setting.
+
+## D15 — `/red-team` reviews the spec cold before tickets are cut
+- **Date / status:** 2026-12-16 / accepted (passed the slugify acceptance test)
+- **Decision:** Add our own skill, `.claude/skills/red-team/SKILL.md`, run between `/to-spec` and
+  `/to-tickets`. It spawns one built-in `Plan` sub-agent with a fixed brief (no summary of the spec or the
+  interview) and waits for it (D14). The reviewer reads the spec, `CLAUDE.md`, `DECISIONS.md` and the code the
+  spec touches, through seven lenses: drift and added components; can't be sliced; claims vs sources;
+  contradictions and uncovered inputs; ambiguity; what the tests won't catch; missing decisions. Findings go
+  to `.scratch/<feature>/red-team.md` with a Verdict line each; the human marks verdicts and edits the spec.
+  This amends D5: our layer was enforcement only; `/red-team` is the first skill of our own.
+- **Why:** The slugify dry run let two spec problems through to code: a misquoted `CLAUDE.md` rule copied into
+  the spec, and an NFKD decision that broke story 8 (plus ß, ø, æ). `code-review`'s Spec reviewer caught the
+  second, after the code was written. Checking claims against their sources and decisions against stories is
+  cheapest before tickets exist. A reviewer that never sees the author's framing misses less.
+- **Deliberate choices (small, but could compound):**
+  - **No S4.** Severity is S1 (blocks the goal), S2 (blocks a ticket), S3 (costs a session). "Minor but real"
+    contradicted the rule that a finding must change the spec, and invited nitpicks. Risk: small issues that
+    would have added up go unreported.
+  - **At most 8 findings, with an overflow line.** Unlike D12's replies, a cap has a defined job here: it forces
+    ranking, and past 8 the reviewer keeps the most severe and says how many it dropped. Risk: a large spec
+    loses real S3s; a dropped count that's often above zero means specs are too big or the cap is too low.
+  - Findings stay out of the spec, so `/to-tickets` and `code-review`'s Spec reviewer never read rejected
+    findings as requirements. The reviewer is told not to read `red-team.md`, so a rerun doesn't anchor on
+    the last one.
+- **Tested:** Run on the original slugify spec (harness-dryrun @ `b5d4934`, before any code) in a copy with D14
+  on. It found both known cases at spec stage: NFKD vs story 8 and the undecomposed letters (both S2, outputs
+  checked by running the spec's steps in Node), and the miscited dependency rule (S3). It also found issues the
+  dry run missed (locale-dependent lowercasing, `--passWithNoTests` hiding a misplaced test file, an
+  unrecorded module boundary). 2 S2 + 6 S3 listed, 3 S3 dropped by the cap; Claude waited for the report and
+  wrote only the list to `red-team.md`. The reviewer lost four attempts to zsh quoting in `node -e`, and the
+  guard (rule 2) blocked `cat scripts/hooks/pre-commit`; it switched to the Read tool.
+- **Cost:** One more step and a sub-agent run per spec. `Plan` has no Edit or Write tool but does have Bash
+  (needed: native builds have no Glob or Grep), so "change no files" is an instruction backed by the guard and
+  permission prompts, not a hard limit. The severity scale is ours, not from a source. No controlled study
+  shows spec red-teaming reduces defects; the Verdict tally is the evidence to watch.
+- **Rejected alternative:** Findings appended to the spec under `## Risks` (rejected findings read as
+  requirements downstream; reruns anchor on them). A fork or a summary passed to the reviewer (author
+  framing). A bounded revision loop where findings go back to the agent (the human decides instead). No cap,
+  or keeping S4 (see above). A custom `.claude/agents/` reviewer (`Plan` already lacks Edit and Write).
+- **Revisit when:** About a dozen specs have been through it (check the Verdict tally: how many findings were
+  real, how often items were dropped, and whether later reviews found things red-team should have); it
+  misses a known case; or `Plan` can't be spawned from a skill.

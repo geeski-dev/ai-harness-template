@@ -23,7 +23,9 @@ Never change a lint, test, type-check or package config to get green. If a confi
 needed, say why first; editing those files asks the human.
 
 ## Workflow
-- Plan: `/grill-me` → `/to-spec` → `/to-tickets`. Specs and tickets live in `.scratch/<feature>/`.
+- Plan: `/grill-me` → `/to-spec` → `/red-team <spec path>` → `/to-tickets`. Specs, red-team findings and
+  tickets live in `.scratch/<feature>/`. When `/red-team` reports, stop and wait for the human to mark the
+  verdicts and edit the spec.
 - Build: `/implement <ticket path>`. One ticket per session. After its commit, stop so the human can `/clear`;
   do not start the next ticket.
 - Before running `code-review`, stage new files with `git add -N <files>` so they appear in the reviewers' diff.
