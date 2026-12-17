@@ -55,7 +55,9 @@
       "Edit(.claude/**)",
       "Edit(scripts/hooks/**)",
       "Edit(scripts/install-hooks.sh)",
-      "Edit(.github/workflows/**)"
+      "Edit(.github/workflows/**)",
+      "Edit(.gitleaksignore)",
+      "Edit(.gitleaks.toml)"
     ],
     "deny": [
       "Read(./.env)",

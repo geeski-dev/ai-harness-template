@@ -132,3 +132,22 @@ This is the template's own decision log. It is never copied into projects; they 
 - **Revisit when:** The prompts become noise during normal ticket work; an agent edits one of these files
   through Bash; or Claude Code starts showing a PreToolUse hook's reason in the permission prompt (then bring
   back the labelled prompt).
+
+## D11 — The pre-commit hook scans staged changes for secrets
+- **Date / status:** 2026-12-16 / accepted
+- **Decision:** `scripts/hooks/pre-commit` runs `gitleaks git --pre-commit --staged --redact
+  --ignore-gitleaks-allow` before lint, typecheck and tests, in every repo (with or without `package.json`).
+  No gitleaks on PATH = commit refused. Edits to `.gitleaksignore` and `.gitleaks.toml` ask the human.
+- **Why:** An API key in git history is exposed for good once pushed, even after it's deleted; the fix is
+  rotation and a history rewrite. Projects here use API keys (Anthropic) and some handle personal data.
+  Catching it at commit time is the cheapest point. The ignore files are the easiest way to silence a
+  finding, so changing them needs the human (the same reasoning as D10).
+- **Cost:** gitleaks must be installed on each machine (`brew install gitleaks`). Regex-based: it misses
+  secrets with no known pattern and sometimes flags test strings. Inline `gitleaks:allow` comments are
+  ignored, so a genuine false positive needs a `.gitleaksignore` entry, which asks the human. A Bash write to
+  the ignore files isn't caught by the ask rules. The gitleaks project says it is feature complete and will
+  only get security fixes.
+- **Rejected alternative:** GitHub push protection only (runs after the commit exists locally, and only on
+  push). The pre-commit framework (another dependency for one check). Nothing (relies on `.gitignore` and care).
+- **Revisit when:** CI is added (run the same scan there, since a local hook can be skipped), or gitleaks
+  stops getting security fixes.
