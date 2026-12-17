@@ -34,6 +34,13 @@ needed, say why first; editing those files asks the human.
 - Don't save instructions or preferences to memory. Propose a `CLAUDE.md` or `DECISIONS.md` change instead;
   the human approves it.
 
+## Communication
+- Lead with the answer or outcome, then the key points behind it.
+- Keep it short and skimmable: plain words, short sentences, bullets when there are several points.
+- Leave out anything the reader doesn't need to act or decide.
+- If more depth genuinely helps, add it after the key points under a "Details" heading. Most replies won't need one.
+- This applies to answers and summaries.
+
 ## Conventions the code does not show
 - Anything with logic: write the failing test, see it fail on an assertion, then implement. Create the stub
   export first; a missing-import error doesn't count as a failing test.

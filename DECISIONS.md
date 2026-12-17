@@ -151,3 +151,16 @@ This is the template's own decision log. It is never copied into projects; they 
   push). The pre-commit framework (another dependency for one check). Nothing (relies on `.gitignore` and care).
 - **Revisit when:** CI is added (run the same scan there, since a local hook can be skipped), or gitleaks
   stops getting security fixes.
+
+## D12 — Replies lead with the answer and stay short
+- **Date / status:** 2026-12-16 / accepted
+- **Decision:** `CLAUDE.md` gets a Communication section: answer or outcome first, then key points; plain
+  words and bullets; leave out what the reader doesn't need to act or decide; an optional "Details" section
+  only when depth genuinely helps. It covers answers and summaries, not PR descriptions.
+- **Why:** Long replies are slow to read and bury the point. Putting the answer first keeps even a longer
+  reply usable. "Doesn't need to act or decide" gives the agent a test for what to cut.
+- **Cost:** A direction, not a limit, so it relies on the agent's judgement; replies may still run long.
+- **Rejected alternative:** A hard cap ("at most five key points"): forces the agent to drop something
+  important or cram points together when there are more. Doing nothing.
+- **Revisit when:** Replies still come back as walls of text, or short replies start leaving out what the
+  human needs.
