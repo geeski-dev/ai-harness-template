@@ -180,3 +180,27 @@ This is the template's own decision log. It is never copied into projects; they 
 - **Rejected alternative:** Covering PRs with D12's general rules (no fixed shape, no evidence or risk
   section). Writing our own template (Pocock's already covers it and is maintained).
 - **Revisit when:** PR bodies come back long or skip the evidence, or the full vendored-skills refresh lands.
+
+## D14 — Fork mode off, so sub-agents start fresh and Claude waits for them
+- **Date / status:** 2026-12-16 / accepted (tested on Claude Code v2.1.348, VS Code panel)
+- **Decision:** `.claude/settings.json` sets `"env": {"CLAUDE_CODE_FORK_SUBAGENT": "0"}`. Every sub-agent Claude
+  spawns starts with a fresh context (its brief, plus `CLAUDE.md` unless it's Plan or Explore), and Claude can
+  wait for it instead of running it in the background.
+- **Why:** Fork mode is on by default from v2.1.302. While it's on, Claude can start a fork on its own (a
+  sub-agent with the whole conversation so far), and in interactive sessions it can't wait for a sub-agent.
+  Cold review depends on the reviewer not seeing the author's conversation: author framing alone can make an
+  LLM reviewer miss bugs it would otherwise catch. `code-review`'s two reviewers and `/red-team` both rely on
+  this. Whether earlier `code-review` runs used forks is unknown; this removes the question.
+- **Tested:** A code word was given in the conversation, then a sub-agent and a fork were each asked for it.
+  Without the setting (chess-coach), the fresh sub-agent ran in the background (Claude ended its turn and
+  resumed on the hand-back) and didn't know the word; a fork could be spawned and knew it. With the setting
+  (harness-dryrun), the fresh sub-agent didn't know the word and Claude stayed in its turn until the report
+  came back; a fork couldn't be spawned ("Agent type 'fork' not found").
+- **Cost:** No automatic forks (they reuse the parent's prompt cache, so they're cheaper for tasks that need
+  the same context). `/subtask` still starts a fork by hand. While a sub-agent runs in the foreground the main
+  session waits. Relies on Claude Code reading the variable from the settings `env` block.
+- **Rejected alternative:** `"Agent(fork)"` in `permissions.deny` (stops forks, but Claude still can't wait for
+  a sub-agent). `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` (Claude waits, but background commands are turned off
+  too). A "don't fork" line in `CLAUDE.md` or the skills (guidance, not enforcement).
+- **Revisit when:** Claude Code lets a skill or agent definition require a fresh sub-agent, or a release stops
+  honouring the setting.
