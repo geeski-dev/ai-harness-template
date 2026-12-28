@@ -246,3 +246,50 @@ This is the template's own decision log. It is never copied into projects; they 
 - **Revisit when:** About a dozen specs have been through it (check the Verdict tally: how many findings were
   real, how often items were dropped, and whether later reviews found things red-team should have); it
   misses a known case; or `Plan` can't be spawned from a skill.
+
+## D16 — Trial: Ship mode in Escape Velocity (reopens D8)
+- **Date / status:** 2026-12-28 / accepted as a trial (ends at "Revisit when")
+- **Decision:** How the harness behaves in a project depends on that project's mode. A project with no mode
+  recorded runs the template exactly as it is. This entry defines one mode, Ship, and trials it in one
+  project, Escape Velocity. For that project and for the length of the trial it reopens D8's rule that a
+  project never loosens a template rule. In Ship mode the checks stay, and the checking moves from the human
+  to automation.
+  - **Unchanged in every mode:** the Bash guard's other rules, the secret scan, lint + typecheck + tests
+    before every commit, no `--no-verify`, no weakening or deleting tests, fresh sub-agents (D14).
+  - **Different in Ship mode (Escape Velocity only, for now):**
+    1. Stopping after each ticket's commit, and one ticket per session. An orchestrating session may hand each
+       ticket to a fresh sub-agent.
+    2. Stopping after `code-review` to wait for the human. The builder may act on review findings itself.
+    3. The D10 `ask` rules. Each is sorted into allow, block or ask. Every ask is logged and triaged after the
+       run. In an unattended run an ask is refused and logged instead of waiting.
+    4. The dev-server block (D9) and "the human runs the install". Both are allowed only inside a cloud
+       session. pnpm's release-age rule stays on, and every new dependency is listed in the run's digest.
+    5. What `/grill-me` asks. The skill's questions depend on the project's mode. In Ship mode it asks product
+       and feature questions only; technical questions are the agent's to settle, and it reports each choice
+       with a one-line reason in the run's digest. In a project with no mode recorded, `/grill-me` is
+       unchanged: the full grill, technical questions included. Later modes set their own level when they are
+       defined (a mode for projects the human must defend would ask more of the human, not less).
+  - **Added in Escape Velocity:** CI running the pre-commit checks and the secret scan; branch protection on
+    `main` requiring those checks; a cloud setup script and a session-start step that installs the pre-commit
+    hook; a check that flags any change to tests, check configs or CI files.
+  - **Where the mode is recorded:** Escape Velocity's `CLAUDE.md` names its mode in plain words, and its
+    `DECISIONS.md` gets one line saying so. How skills and hooks read the mode is part of what the trial works
+    out. Notes from the trial go in the Project scratch pad (`harness-modes-scratchpad.md`). Nothing here
+    changes the template's own files yet.
+- **Why:** On Escape Velocity the strict process produced dozens of approval prompts per slice, which were
+  approved without being read, and the human carried reviewer output between agents by hand. An approval
+  nobody reads gives no control. Escape Velocity is a tool to finish and use, not a project to defend line by
+  line, so one process for every project didn't fit. Prompted by Lex Fridman #507 (Cherny, Lesse). That is
+  practitioner opinion, not evidence, which is why this is a trial.
+- **Cost:** Rules are relaxed before there is evidence. For the length of the trial one project differs from
+  the template, which D8 was written to prevent. The same skill now behaves differently by project, so a
+  session in the wrong mode is a new way to go wrong; the mode has to be stated where the agent reads it.
+  Unattended runs can spend a lot of plan usage. Repo hooks and permission rules do not load in Claude Code
+  Project threads (docs, checked 2026-12-27), so the trial uses plain cloud sessions, and CI is the only check
+  that holds everywhere.
+- **Rejected alternative:** A second, faster template (two to maintain, and designed from guesses before any
+  run). Recording these changes in Escape Velocity's log (D6). Removing the harness from Escape Velocity
+  (loses the guard and the secret scan). Keeping the strict process as is (approvals stay unread).
+- **Revisit when:** One unattended cloud run finishes cleanly. Then write the real entries (modes, cloud-aware
+  guard, ask-log tuning) with what the trial showed, superseding D8. Stop the trial early if a secret reaches
+  a pull request, a test is weakened to get green, or anything lands on `main` without passing checks.
