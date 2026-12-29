@@ -293,3 +293,46 @@ This is the template's own decision log. It is never copied into projects; they 
 - **Revisit when:** One unattended cloud run finishes cleanly. Then write the real entries (modes, cloud-aware
   guard, ask-log tuning) with what the trial showed, superseding D8. Stop the trial early if a secret reaches
   a pull request, a test is weakened to get green, or anything lands on `main` without passing checks.
+
+## D17 — Ship mode trial: saving work early, where a ticket runs, and hand checks per feature
+- **Date / status:** 2026-12-29 / accepted as part of D16's trial (ends with it)
+- **Decision:** Three more differences for Ship mode, in Escape Velocity only, for the rest of D16's trial.
+  They continue D16's list.
+    6. Work-in-progress commits in a cloud session. The builder commits and pushes to the ticket's branch as
+       soon as lint, typecheck and tests pass, before `code-review`, and again after it acts on the findings.
+       The title ends "(WIP)". The pull request opens only after the review, and is squash-merged so no WIP
+       title reaches `main`. Nothing changes on the human's machine.
+    7. Every ticket says where it can run. A `Runs:` line sits next to `Status:` and reads `cloud` or
+       `local (reason)`. `/to-tickets` sets it from a rubric about the work: real windows or physical screens,
+       a window that must be in front, an unlocked screen, git-ignored files, numbers measured on one
+       machine, or a check that has to come before anything is built. A hook on `/implement` refuses a
+       `Runs: local` ticket in a cloud session and says why. In an unattended run a ticket with no line
+       counts as local.
+    8. Hand checks are per feature. A ticket closes on its automated checks. Each hand check goes on
+       `.scratch/<feature>/hand-checks.md` as steps or a command the human starts, with what they should see
+       and the ticket it came from. The feature is done when the human has run the list, and a failed check
+       becomes a ticket. One exception: a check that other tickets rest on is a gate, not a hand check. Its
+       ticket is `Runs: local`, and the tickets that rest on it are blocked by it.
+  - **Added in Escape Velocity alongside:** a "When to stop and ask" list in its `CLAUDE.md`, including one
+    re-run, then stop, for a failing test the change didn't touch.
+- **Why:** The first two tickets of the trial, 2026-12-28.
+  - Ticket 49 went to a cloud session by build order. It needed real screens, a window in front and
+    git-ignored scripts, and nothing on the ticket said so. Its limits had been set on the human's Mac; the
+    cloud machine's numbers disagreed with the Mac's, and a test change proposed from them would have loosened
+    a test that was correct on the Mac.
+  - Its work, 15 files, sat uncommitted in a container that is reclaimed when idle, because the rules put the
+    full review before any commit. A cloud session's own prompt to commit conflicted with that rule.
+  - A session opened a window and waited five minutes for the human's clicks, twice, and timed out both
+    times. The same check took a minute once it was a command the human started.
+  - Ticket 29 fitted the cloud and reached a pull request in about 30 minutes, but asked the human four times.
+- **Cost:** Work-in-progress commits put unreviewed code on GitHub, on a branch of a public repo. The secret
+  scan still runs before each one, but CI does not run on a branch with no pull request, so that code has been
+  checked in the cloud machine and nowhere else. `Runs:` is one more line the planner can get wrong, and the
+  hook covers `/implement` only. Hooks don't load in Claude Code Project threads. Hand checks at the end find
+  a problem later, with more built on top of it, and a list nobody runs is worse than a check per ticket.
+- **Rejected alternative:** Marking such tickets `ready-for-human` (that says who builds, and ticket 49 is
+  built by an agent, on the Mac). Stating the cloud rule only in `CLAUDE.md` (guidance, not a check). Keeping
+  review before every commit in the cloud (work stays unsaved for the length of the ticket). Keeping hand
+  checks per ticket in Ship mode (the agent waits for the human, which the mode exists to stop).
+- **Revisit when:** D16 is revisited. Sooner if a WIP commit reaches `main`, a ticket marked `Runs: cloud`
+  turns out to need the Mac a second time, or the first feature ends with its hand-check list unrun.
