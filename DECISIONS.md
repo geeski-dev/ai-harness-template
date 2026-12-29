@@ -336,3 +336,27 @@ This is the template's own decision log. It is never copied into projects; they 
   checks per ticket in Ship mode (the agent waits for the human, which the mode exists to stop).
 - **Revisit when:** D16 is revisited. Sooner if a WIP commit reaches `main`, a ticket marked `Runs: cloud`
   turns out to need the Mac a second time, or the first feature ends with its hand-check list unrun.
+
+## D18 — Ship mode trial: hand checks go in the project's bug bash doc; the private folder is for personal notes
+- **Date / status:** 2026-12-29 / accepted as part of D16's trial (ends with it)
+- **Decision:** Two changes to D17, in Escape Velocity only, for the rest of the trial.
+    - Where hand checks go, and when they are run. D17's item 8 put them in a separate file per feature. They
+      go instead in the project's bug bash doc (`docs/bug-bash.md`), a tracked file every session can reach,
+      still grouped by feature: one table per feature under "Hand checks by feature", one row per check, with
+      the steps or one command the human starts, what they should see, and the ticket. The human runs a bug
+      bash every one or two features. The rest of item 8 stands: a ticket closes without its hand checks, and
+      a check other tickets rest on is a gate.
+    - What a project's private, git-ignored folder is for: personal notes only. Scripts, logs and working docs
+      that an agent needs live in the repo.
+- **Why:** The project already had a bug bash doc with a table of hand checks, in a git-ignored folder that a
+  cloud session cannot see; the ticket 49 session could not add to it. A triage of that folder on 2026-12-29
+  found five small personal notes and about forty scripts, a build-notes file and the bug bash doc that held
+  nothing personal. They moved into the repo the same day (Escape Velocity pull request #40). One doc the human
+  already uses, with a section per feature, beats a new file per feature.
+- **Cost:** A hand check can now wait two features, so a problem is found later with more built on it. The bug
+  bash doc grows and needs pruning. The moved files are public and stay in history.
+- **Rejected alternative:** A separate file per feature (a second place to look). A private repo for the folder
+  (a cloud session with two repositories loads hooks from neither, by the Claude Code docs, so the guard would
+  be lost). A board or shared workbook for hand checks (new infrastructure for one list).
+- **Revisit when:** D16 is revisited. Sooner if a bug bash finds a defect that a per-ticket hand check would
+  have caught before more tickets were built on it.
